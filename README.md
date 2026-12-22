@@ -1,6 +1,6 @@
-# Employee Management MCP Server
+# Employee Management MCP Server and AI Agent
 
-A Node.js and TypeScript MCP server that exposes employee operations through stdio and stores records in a local MongoDB Community Server. It does not use MongoDB Atlas.
+This project contains a TypeScript Employee Management MCP Server and a separate terminal AI Agent. The server exposes employee tools over stdio and stores records in a local MongoDB Community Server. The agent discovers and calls those tools from natural-language requests. No cloud database is used.
 
 ## Requirements
 
@@ -37,9 +37,9 @@ The server communicates over stdio. MCP protocol messages use stdout; applicatio
 
 ## System architecture
 
-An AI client such as Claude or MCP Inspector communicates with the MCP server over stdio. The server exposes six tools, and employee requests go through the repository before reaching the local MongoDB `employee_management.employees` collection.
+The user sends a natural-language request to the AI Agent. The agent asks the LLM which discovered MCP tool fits, then the MCP Client invokes that tool over stdio. The MCP Server passes employee operations through its repository to the local MongoDB collection. The result returns to the LLM, which writes the response shown to the user.
 
-![Employee Management MCP server architecture](docs/images/architecture.png)
+![Employee AI Agent, MCP Client, Employee Management MCP Server, and local MongoDB architecture](docs/images/architecture.png)
 
 ## MCP tools
 
@@ -67,6 +67,30 @@ The screenshot below shows the server connected in MCP Inspector with its six re
 
 ![Employee Management MCP server running in MCP Inspector](docs/images/mcp-inspector.png)
 
+## Run the AI Agent
+
+The separate [employee-ai-agent](employee-ai-agent/README.md) project provides a terminal chat interface and starts the compiled MCP server as a child process. Start local MongoDB first, then build the server and run the agent:
+
+```sh
+cd employee-ai-agent
+nvm use
+cd ..
+npm install
+npm run build
+cd employee-ai-agent
+npm install
+npm run build
+npm start
+```
+
+Set `OPENAI_API_KEY` in `employee-ai-agent/.env` before starting. The agent discovers MCP tools dynamically and asks for confirmation before write-like operations.
+
+### Example terminal result
+
+This example shows the agent receiving “Show all employees,” selecting the discovered `get_employees` MCP tool, and presenting the tool result in a natural-language response.
+
+![Employee AI Agent terminal example showing MCP tool discovery and a natural-language employee list response](docs/images/employee-ai-agent-terminal.png)
+
 ## Project structure
 
 ```text
@@ -78,4 +102,6 @@ src/
     employeeRepository.ts   asynchronous MongoDB data access
   index.ts                  MCP tool registration and stdio lifecycle
 .env.example                local MongoDB configuration example
+employee-ai-agent/          separate OpenAI Responses API + MCP client application
+  src/                      agent, MCP client, config, and terminal chat
 ```
