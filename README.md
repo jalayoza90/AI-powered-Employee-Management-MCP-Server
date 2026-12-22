@@ -1,45 +1,31 @@
 # Employee Management MCP Server
 
-A learning project for building an MCP server with Node.js and TypeScript. This repository currently contains only the project scaffold; it does not implement employee management functionality yet.
+A Node.js and TypeScript learning project using the official MCP TypeScript SDK v2. It currently exposes a single `health_check` tool; employee management tools and data are not implemented.
 
 ## Requirements
 
 - Node.js 20 or newer
 - npm
 
-The current environment was checked with Node.js 14.17.3 and npm 6.14.13. Upgrade Node.js before running this project because the official MCP server package requires Node.js 20 or newer.
-
-## Setup
-
-Install dependencies:
+## Run
 
 ```sh
 npm install
-```
-
-Run the placeholder entry point in watch mode:
-
-```sh
 npm run dev
 ```
 
-Compile TypeScript into `dist/`:
+Build TypeScript into `dist/` and run the compiled server with:
 
 ```sh
 npm run build
-```
-
-Run the compiled entry point:
-
-```sh
 npm start
 ```
 
+The server communicates over stdio. MCP messages use stdout, so startup and error logs are written to stderr.
+
 ## Project layout
 
-```text
-src/        TypeScript source code
-dist/       Compiled output (generated)
-```
-
-The project uses the official `@modelcontextprotocol/server` TypeScript server package and Zod for schemas when MCP tools are added.
+- `src/index.ts` creates the MCP server, registers `health_check`, and connects the stdio transport.
+- `tsconfig.json` configures strict TypeScript compilation from `src/` to `dist/`.
+- `package.json` declares the official MCP v2 server SDK and development, build, and start scripts.
+- `package-lock.json` records the installed dependency versions.
