@@ -35,6 +35,12 @@ npm start
 
 The server communicates over stdio. MCP protocol messages use stdout; application logs go to stderr. The MongoDB connection is closed on SIGINT/SIGTERM.
 
+## System architecture
+
+An AI client such as Claude or MCP Inspector communicates with the MCP server over stdio. The server exposes six tools, and employee requests go through the repository before reaching the local MongoDB `employee_management.employees` collection.
+
+![Employee Management MCP server architecture](docs/images/architecture.png)
+
 ## MCP tools
 
 - `health_check` — confirm the server is running.
@@ -56,6 +62,10 @@ npx @modelcontextprotocol/inspector node dist/index.js
 ```
 
 In Inspector, connect to the server and try all six tools. Use a new ID to test `add_employee`, call it again with the same ID to confirm duplicate rejection, and call `get_employee` with that ID. Restart the server and call `get_employee` again to confirm the record persisted. For initial seeding, use MongoDB Compass to inspect `employee_management.employees` after the server starts.
+
+The screenshot below shows the server connected in MCP Inspector with its six registered tools.
+
+![Employee Management MCP server running in MCP Inspector](docs/images/mcp-inspector.png)
 
 ## Project structure
 
