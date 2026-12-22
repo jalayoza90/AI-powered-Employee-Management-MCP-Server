@@ -174,6 +174,76 @@ server.registerTool(
   },
 );
 
+const addEmployeeInputSchema = z.object({
+  employee_id: z.string().trim().min(1).describe("Unique ID for the new employee."),
+  name: z.string().trim().min(1).describe("Employee's full name."),
+  department: z.string().trim().min(1).describe("Employee's department."),
+  designation: z.string().trim().min(1).describe("Employee's job title or designation."),
+  salary: z.number().positive().finite().describe("Employee's salary; must be greater than zero."),
+});
+
+const addEmployeeOutputSchema = z.object({
+  employee: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      department: z.string(),
+      role: z.string(),
+      salary: z.number(),
+    })
+    .nullable(),
+  message: z.string(),
+});
+
+server.registerTool(
+  "add_employee",
+  {
+    description:
+      "Add a new employee record in memory. Employee IDs must be unique. Returns the created record or an error if the ID already exists.",
+    inputSchema: addEmployeeInputSchema,
+    outputSchema: addEmployeeOutputSchema,
+  },
+  async ({ employee_id, name, department, designation, salary }) => {
+    if (employees.some((employee) => employee.id === employee_id)) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `An employee with ID ${employee_id} already exists. Choose a unique employee ID.`,
+          },
+        ],
+        structuredContent: {
+          employee: null,
+          message: `An employee with ID ${employee_id} already exists. Choose a unique employee ID.`,
+        },
+        isError: true,
+      };
+    }
+
+    const employee = {
+      id: employee_id,
+      name,
+      department,
+      role: designation,
+      salary,
+    };
+    employees.push(employee);
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(employee),
+        },
+      ],
+      structuredContent: {
+        employee,
+        message: `Employee ${employee_id} was added successfully.`,
+      },
+    };
+  },
+);
+
 async function main(): Promise<void> {
   const transport = new StdioServerTransport();
   await server.connect(transport);
