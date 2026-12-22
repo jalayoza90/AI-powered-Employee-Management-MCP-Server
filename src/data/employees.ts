@@ -6,7 +6,7 @@ export interface Employee {
   salary: number;
 }
 
-export const employees: Employee[] = [
+export const sampleEmployees: readonly Employee[] = [
   {
     id: "E001",
     name: "Rahul Sharma",
