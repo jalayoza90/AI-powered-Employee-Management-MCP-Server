@@ -94,6 +94,14 @@ export async function getSalarySummary(): Promise<SalarySummary> {
           average_salary: { $avg: "$salary" },
         },
       },
+      {
+        $project: {
+          _id: 0,
+          total_salary: 1,
+          employee_count: 1,
+          average_salary: 1,
+        },
+      },
     ])
     .toArray();
 
