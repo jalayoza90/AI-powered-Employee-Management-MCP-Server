@@ -1,5 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
+import { employees } from "./data/employees.js";
 
 const server = new McpServer({
   name: "employee-management-server",
@@ -20,6 +22,156 @@ server.registerTool(
       },
     ],
   }),
+);
+
+// Publish the full sample employee list as structured MCP tool output.
+const employeesOutputSchema = z.object({
+  employees: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      department: z.string(),
+      role: z.string(),
+      salary: z.number(),
+    }),
+  ),
+});
+
+server.registerTool(
+  "get_employees",
+  {
+    description:
+      "Return all employee records, including each employee's ID, name, department, role, and salary.",
+    outputSchema: employeesOutputSchema,
+  },
+  async () => ({
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify(employees),
+      },
+    ],
+    structuredContent: { employees },
+  }),
+);
+
+const employeeOutputSchema = z.object({
+  employee: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      department: z.string(),
+      role: z.string(),
+      salary: z.number(),
+    })
+    .nullable(),
+  message: z.string(),
+});
+
+server.registerTool(
+  "get_employee",
+  {
+    description:
+      "Find one employee by their exact employee ID and return the complete record, or a clear message if no employee has that ID.",
+    inputSchema: z.object({
+      employee_id: z.string().trim().min(1).describe("The employee ID to look up, such as E001."),
+    }),
+    outputSchema: employeeOutputSchema,
+  },
+  async ({ employee_id }) => {
+    const employee = employees.find((record) => record.id === employee_id) ?? null;
+    const message = employee
+      ? `Employee ${employee_id} found.`
+      : `No employee found with ID ${employee_id}. Please check the ID and try again.`;
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: employee ? JSON.stringify(employee) : message,
+        },
+      ],
+      structuredContent: { employee, message },
+    };
+  },
+);
+
+const departmentEmployeesOutputSchema = z.object({
+  department: z.string(),
+  employees: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      department: z.string(),
+      role: z.string(),
+      salary: z.number(),
+    }),
+  ),
+  message: z.string(),
+});
+
+server.registerTool(
+  "get_employees_by_department",
+  {
+    description:
+      "Return all employee records for a department. Department matching is case-insensitive; if there are no matches, the result explains that no employees were found.",
+    inputSchema: z.object({
+      department: z.string().trim().min(1).describe("Department name, such as IT, HR, or Finance."),
+    }),
+    outputSchema: departmentEmployeesOutputSchema,
+  },
+  async ({ department }) => {
+    const matchingEmployees = employees.filter(
+      (employee) => employee.department.toLowerCase() === department.toLowerCase(),
+    );
+    const message = matchingEmployees.length
+      ? `Found ${matchingEmployees.length} employee${matchingEmployees.length === 1 ? "" : "s"} in the ${department} department.`
+      : `No employees were found in the ${department} department.`;
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: matchingEmployees.length ? JSON.stringify(matchingEmployees) : message,
+        },
+      ],
+      structuredContent: {
+        department,
+        employees: matchingEmployees,
+        message,
+      },
+    };
+  },
+);
+
+const averageSalaryOutputSchema = z.object({
+  total_salary: z.number(),
+  employee_count: z.number().int(),
+  average_salary: z.number(),
+});
+
+server.registerTool(
+  "get_average_salary",
+  {
+    description:
+      "Calculate the total salary, employee count, and average salary across all employee records.",
+    outputSchema: averageSalaryOutputSchema,
+  },
+  async () => {
+    const totalSalary = employees.reduce((total, employee) => total + employee.salary, 0);
+    const employeeCount = employees.length;
+    const averageSalary = employeeCount === 0 ? 0 : totalSalary / employeeCount;
+    const result = {
+      total_salary: totalSalary,
+      employee_count: employeeCount,
+      average_salary: averageSalary,
+    };
+
+    return {
+      content: [{ type: "text", text: JSON.stringify(result) }],
+      structuredContent: result,
+    };
+  },
 );
 
 async function main(): Promise<void> {
