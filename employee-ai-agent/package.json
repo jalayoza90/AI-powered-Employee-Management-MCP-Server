@@ -1,0 +1,31 @@
+{
+  "name": "employee-ai-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A terminal AI agent that uses tools discovered from the Employee Management MCP server.",
+  "scripts": {
+    "predev": "node scripts/check-node.js",
+    "dev": "tsx src/cli.ts",
+    "prebuild": "node scripts/check-node.js",
+    "build": "tsc",
+    "prestart": "node scripts/check-node.js",
+    "start": "node dist/cli.js",
+    "pretest": "node scripts/check-node.js",
+    "test": "node --import tsx --test test/toolSchemas.test.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "ajv": "^8.20.0",
+    "dotenv": "^18.0.10",
+    "openai": "^7.80.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
